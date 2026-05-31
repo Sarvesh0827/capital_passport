@@ -2,6 +2,8 @@ import { supabase, isSupabaseConfigured } from "../supabase/client";
 import {
   DEMO_LENDER_MEMO_MARKDOWN,
   DEMO_OWNER_REPORT_MARKDOWN,
+  DEMO_PRIVACY_SCAN,
+  type PrivacyScanResult,
 } from "../capital/demoReports";
 import type { KravaGenerateOptions } from "./kravaMessages";
 
@@ -38,7 +40,27 @@ function simulateDelay(ms: number) {
 async function generateDemoFallback(mode: KravaGenerateOptions["mode"]): Promise<string> {
   await simulateDelay(1800);
   if (mode === "lender_memo") return DEMO_LENDER_MEMO_MARKDOWN;
+  if (mode === "privacy_scan") return JSON.stringify(DEMO_PRIVACY_SCAN);
   return DEMO_OWNER_REPORT_MARKDOWN;
+}
+
+// Parse the raw Krava text response for a privacy scan into a PrivacyScanResult.
+// Krava is instructed to return JSON only, but may occasionally wrap it in
+// markdown fences — this strips those before parsing.
+export function parsePrivacyScanResponse(raw: string): PrivacyScanResult {
+  const trimmed = raw.trim();
+  // Strip markdown code fences if present
+  const jsonStr = trimmed
+    .replace(/^```(?:json)?\s*/i, "")
+    .replace(/\s*```$/, "")
+    .trim();
+  const parsed = JSON.parse(jsonStr) as Partial<PrivacyScanResult>;
+  return {
+    high: Array.isArray(parsed.high) ? parsed.high : [],
+    medium: Array.isArray(parsed.medium) ? parsed.medium : [],
+    low: Array.isArray(parsed.low) ? parsed.low : [],
+    reasoning: parsed.reasoning && typeof parsed.reasoning === "object" ? parsed.reasoning : {},
+  };
 }
 
 export async function generateWithKrava(options: KravaGenerateOptions): Promise<string> {
@@ -62,8 +84,17 @@ export async function generateWithKrava(options: KravaGenerateOptions): Promise<
   });
 
   if (error) {
-    console.warn("Krava edge function error, using demo fallback:", error.message);
-    return generateDemoFallback(options.mode);
+    // When Krava is configured, throw the real error so the UI shows what
+    // actually went wrong. Never silently return Amani Cold Chain demo data
+    // when the user has provided their own business values.
+    throw new Error(
+      error.message || "Krava analysis failed. Check your edge function deployment and KRAVA_APP_KEY secret.",
+    );
+  }
+
+  // Also surface Krava-level errors returned in the response body
+  if (data?.error) {
+    throw new Error(String(data.error));
   }
 
   if (typeof data === "string") return data;

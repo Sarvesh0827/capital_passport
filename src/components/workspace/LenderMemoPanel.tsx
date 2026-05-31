@@ -10,10 +10,11 @@ import {
   Sparkles,
   TriangleAlert,
 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { isKravaConfigured } from "../../lib/krava/kravaClient";
-import { copyToClipboard, downloadTextFile } from "../../lib/capital/export";
+import { copyToClipboard, downloadAsPdf, downloadTextFile } from "../../lib/capital/export";
 
 interface LenderMemoPanelProps {
   lenderMemoMarkdown: string;
@@ -24,6 +25,8 @@ interface LenderMemoPanelProps {
   onGenerate: () => void;
   onNext: () => void;
   isDemoMode: boolean;
+  aiAssisted: boolean;
+  businessName: string;
 }
 
 export function LenderMemoPanel({
@@ -35,8 +38,11 @@ export function LenderMemoPanel({
   onGenerate,
   onNext,
   isDemoMode,
+  aiAssisted,
+  businessName,
 }: LenderMemoPanelProps) {
   const [copied, setCopied] = useState(false);
+  const memoRef = useRef<HTMLDivElement>(null);
   const hasMemo = Boolean(lenderMemoMarkdown);
 
   async function handleCopy() {
@@ -49,6 +55,11 @@ export function LenderMemoPanel({
 
   function handleDownload() {
     downloadTextFile("capital-passport-lender-memo.md", lenderMemoMarkdown);
+  }
+
+  function handleDownloadPdf() {
+    const htmlContent = memoRef.current?.innerHTML ?? lenderMemoMarkdown;
+    downloadAsPdf(businessName, htmlContent);
   }
 
   return (
@@ -74,6 +85,15 @@ export function LenderMemoPanel({
             <Shield className="w-3 h-3" /> {disclosedCount} fields shared
           </span>
           <span className="badge-warning">{withheldCount} fields withheld</span>
+          {aiAssisted ? (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-purple-50 text-purple-700 border border-purple-200">
+              <Shield className="w-3 h-3" /> Disclosure settings assisted by AI privacy analysis
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600 border border-slate-200">
+              Disclosure settings manually selected by entrepreneur
+            </span>
+          )}
         </div>
       </div>
 
@@ -161,11 +181,14 @@ export function LenderMemoPanel({
               <button className="btn-secondary text-xs" onClick={handleDownload}>
                 <Download className="w-3.5 h-3.5" /> Download .md
               </button>
+              <button className="btn-secondary text-xs" onClick={handleDownloadPdf}>
+                <Download className="w-3.5 h-3.5" /> Download PDF
+              </button>
             </div>
 
             <div className="pt-4 border-t border-slate-100">
-              <div className="prose-report">
-                <ReactMarkdown>{lenderMemoMarkdown}</ReactMarkdown>
+              <div className="prose-report" ref={memoRef}>
+                <ReactMarkdown remarkPlugins={[remarkGfm]}>{lenderMemoMarkdown}</ReactMarkdown>
               </div>
             </div>
           </>

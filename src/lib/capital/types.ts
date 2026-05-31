@@ -42,6 +42,12 @@ export type RepaymentRecord = {
   daysLate: number;
 };
 
+export type SensitiveContact = {
+  customerName?: string;
+  supplierName?: string;
+  phoneNumber?: string;
+};
+
 export type DemoDataset = {
   profile: BusinessProfile;
   monthlyFinancials: MonthlyFinancial[];

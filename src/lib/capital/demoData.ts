@@ -1,4 +1,16 @@
-import type { DemoDataset, DisclosureSettings } from "./types";
+import type { BusinessProfile, DemoDataset, DisclosureSettings } from "./types";
+
+export const blankProfile: BusinessProfile = {
+  businessName: "",
+  founderName: "",
+  country: "",
+  sector: "",
+  yearsOperating: 0,
+  employees: undefined,
+  financingNeedUsd: 0,
+  useOfFunds: "",
+  preferredFinancingType: "not_sure",
+};
 
 export const amaniColdChainDemo: DemoDataset = {
   profile: {

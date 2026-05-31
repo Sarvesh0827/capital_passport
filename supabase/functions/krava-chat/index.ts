@@ -128,8 +128,24 @@ serve(async (req) => {
 
     // Step 3 — POST to /api/platform/chat.
     // Auth: x-privy-token header (OpenAPI securityScheme: userToken, name: x-privy-token).
-    // This is confirmed in the SDK source (KRAVA_TOKEN_HEADER = "x-privy-token")
-    // and the OpenAPI spec. NOT Authorization: Bearer for this endpoint.
+    // The message field has maxLength: 3000. The system field has no documented limit.
+    // Capital Passport prompts embed a full JSON business context in the user message,
+    // which easily exceeds 3000 chars. When that happens, move the heavy context into
+    // system (no limit) and use a short trigger phrase as message.
+    const MESSAGE_CHAR_LIMIT = 2800; // stay safely under the 3000 cap
+
+    let finalSystem: string;
+    let finalMessage: string;
+
+    if (userContent.length > MESSAGE_CHAR_LIMIT) {
+      // Combine system persona + full user context into system field
+      finalSystem = [systemContent, userContent].filter(Boolean).join("\n\n");
+      finalMessage = "Generate the response based on the full context provided in your system prompt.";
+    } else {
+      finalSystem = systemContent;
+      finalMessage = userContent;
+    }
+
     const chatResponse = await fetch(`${KRAVA_BASE_URL}/api/platform/chat`, {
       method: "POST",
       headers: {
@@ -137,8 +153,8 @@ serve(async (req) => {
         "x-privy-token": userToken,
       },
       body: JSON.stringify({
-        message: userContent,
-        ...(systemContent ? { system: systemContent } : {}),
+        message: finalMessage,
+        ...(finalSystem ? { system: finalSystem } : {}),
       }),
     });
 

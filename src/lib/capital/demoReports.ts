@@ -255,3 +255,37 @@ A lender offering 18–24 month asset-backed terms with monthly payments in the 
 
 *This memo was prepared by Capital Passport. It does not constitute a loan approval, credit score, guarantee of funding, or regulated financial advice. Final financing decisions rest with the lender following their own due diligence process.*
 `;
+
+// Demo privacy scan result for Amani Cold Chain.
+// Used as fallback when Krava is not configured.
+export const DEMO_PRIVACY_SCAN: PrivacyScanResult = {
+  high: ["customer_names", "supplier_names", "phone_numbers", "founder_name"],
+  medium: ["exact_revenue", "raw_transactions", "repayment_schedule"],
+  low: ["business_name", "country", "sector", "financing_purpose", "financing_request", "monthly_revenue_range", "cash_flow_summary", "asset_utilization", "risk_summary", "mitigants"],
+  reasoning: {
+    customer_names: "Personally identifiable — exposes individual client relationships. Do not disclose.",
+    supplier_names: "Reveals supply chain relationships — commercially sensitive and unnecessary for lender evaluation.",
+    phone_numbers: "Direct personal identifier with high re-identification risk. Do not disclose.",
+    founder_name: "Identifies a specific individual — not required for lender evaluation of business performance.",
+    exact_revenue: "Commercially sensitive — revenue range is sufficient for lender capacity assessment",
+    raw_transactions: "Transaction-level records contain implicit customer and supplier identifiers",
+    repayment_schedule: "Detailed schedule reveals cash-flow vulnerability windows",
+    business_name: "Public-facing identifier — low risk to disclose",
+    country: "Geographic context needed by lender — not individually identifying",
+    sector: "Industry context required for financing evaluation",
+    financing_purpose: "Lender needs this to evaluate use-of-funds risk",
+    financing_request: "Core of the financing conversation — must be disclosed",
+    monthly_revenue_range: "Aggregated signal sufficient for capacity assessment",
+    cash_flow_summary: "Aggregated metrics — no raw transaction exposure",
+    asset_utilization: "Aggregated operational signal — no individual identifiers",
+    risk_summary: "Helps lender understand context — no sensitive identifiers",
+    mitigants: "Supports the financing case — should be shared",
+  },
+};
+
+export type PrivacyScanResult = {
+  high: string[];
+  medium: string[];
+  low: string[];
+  reasoning: Record<string, string>;
+};

@@ -1,5 +1,7 @@
 import { AlertTriangle, CheckSquare, ChevronRight, Lock, Shield, Square } from "lucide-react";
 import type { DisclosureLevel, DisclosureSettings } from "../../lib/capital/types";
+import type { PrivacyScanResult } from "../../lib/capital/demoReports";
+import { AiPrivacyScan } from "./AiPrivacyScan";
 
 interface DisclosureBuilderProps {
   settings: DisclosureSettings;
@@ -7,6 +9,13 @@ interface DisclosureBuilderProps {
   disclosedCount: number;
   withheldCount: number;
   onNext: () => void;
+  // Privacy scan props
+  scanResult: PrivacyScanResult | null;
+  isScanning: boolean;
+  scanError: string | null;
+  isDemoMode: boolean;
+  onScan: () => void;
+  onApplyRecommendations: (result: PrivacyScanResult) => void;
 }
 
 type ToggleKey = keyof Omit<DisclosureSettings, "level">;
@@ -58,9 +67,6 @@ const FIELD_GROUPS: FieldGroup[] = [
       { key: "includeCustomerNames", label: "Customer names", sensitive: true },
       { key: "includeSupplierNames", label: "Supplier names", sensitive: true },
       { key: "includePhoneNumbers", label: "Phone numbers", sensitive: true },
-      { key: "includeAccountIdentifiers", label: "Account identifiers", sensitive: true },
-      { key: "includeExactPaymentTimestamps", label: "Exact payment timestamps", sensitive: true },
-      { key: "includeGpsOrLocationTraces", label: "GPS or location traces", sensitive: true },
     ],
   },
   {
@@ -76,7 +82,19 @@ const LEVELS: { value: DisclosureLevel; label: string; desc: string }[] = [
   { value: "full_raw", label: "Full raw data", desc: "Everything including raw records" },
 ];
 
-export function DisclosureBuilder({ settings, onChange, disclosedCount, withheldCount, onNext }: DisclosureBuilderProps) {
+export function DisclosureBuilder({
+  settings,
+  onChange,
+  disclosedCount,
+  withheldCount,
+  onNext,
+  scanResult,
+  isScanning,
+  scanError,
+  isDemoMode,
+  onScan,
+  onApplyRecommendations,
+}: DisclosureBuilderProps) {
   const toggle = (key: ToggleKey) =>
     onChange({ ...settings, [key]: !settings[key] });
 
@@ -128,6 +146,16 @@ export function DisclosureBuilder({ settings, onChange, disclosedCount, withheld
           Sensitive identifiers are unchecked by default.
         </p>
       </div>
+
+      {/* AI Privacy Scan — sits above the manual checklist */}
+      <AiPrivacyScan
+        scanResult={scanResult}
+        isScanning={isScanning}
+        scanError={scanError}
+        isDemoMode={isDemoMode}
+        onScan={onScan}
+        onApply={onApplyRecommendations}
+      />
 
       <div className="flex items-center gap-3 p-4 rounded-xl bg-slate-100">
         <div className="flex items-center gap-2">

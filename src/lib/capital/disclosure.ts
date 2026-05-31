@@ -27,9 +27,6 @@ export function getDisclosedFields(settings: DisclosureSettings): string[] {
     [settings.includeCustomerNames, "Customer names"],
     [settings.includeSupplierNames, "Supplier names"],
     [settings.includePhoneNumbers, "Phone numbers"],
-    [settings.includeAccountIdentifiers, "Account identifiers"],
-    [settings.includeExactPaymentTimestamps, "Exact payment timestamps"],
-    [settings.includeGpsOrLocationTraces, "GPS or location traces"],
   ];
   return labels.filter(([enabled]) => enabled).map(([, label]) => label);
 }
@@ -54,9 +51,6 @@ export function getWithheldFields(settings: DisclosureSettings): string[] {
     includeCustomerNames: "Customer names",
     includeSupplierNames: "Supplier names",
     includePhoneNumbers: "Phone numbers",
-    includeAccountIdentifiers: "Account identifiers",
-    includeExactPaymentTimestamps: "Exact payment timestamps",
-    includeGpsOrLocationTraces: "GPS or location traces",
   };
 
   return Object.entries(allSettings)

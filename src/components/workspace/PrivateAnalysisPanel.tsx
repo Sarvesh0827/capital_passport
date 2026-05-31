@@ -9,6 +9,7 @@ import {
   TriangleAlert,
 } from "lucide-react";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { isKravaConfigured } from "../../lib/krava/kravaClient";
 import type { FinancialMetrics, MonthlyFinancial } from "../../lib/capital/types";
 import { FinancialSummaryCards } from "./FinancialSummaryCards";
@@ -135,7 +136,7 @@ export function PrivateAnalysisPanel({
         {hasReport && (
           <div className="mt-2 pt-4 border-t border-slate-100">
             <div className="prose-report">
-              <ReactMarkdown>{ownerReportMarkdown}</ReactMarkdown>
+              <ReactMarkdown remarkPlugins={[remarkGfm]}>{ownerReportMarkdown}</ReactMarkdown>
             </div>
           </div>
         )}

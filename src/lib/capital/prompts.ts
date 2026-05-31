@@ -85,6 +85,53 @@ ${JSON.stringify(approvedDisclosureContext, null, 2)}
 `;
 }
 
+export function buildPrivacyScanPrompt(businessContext: unknown): string {
+  return `You are a privacy analyst. Analyze the business data below and classify each piece of information by sensitivity level.
+
+Return ONLY a valid JSON object — no markdown, no explanation, no code fences. Just the raw JSON.
+
+Use exactly this shape:
+{
+  "high": ["field_key", ...],
+  "medium": ["field_key", ...],
+  "low": ["field_key", ...],
+  "reasoning": {
+    "field_key": "one sentence reason"
+  }
+}
+
+Use only these field keys (include only what is actually present in the data):
+- customer_names
+- supplier_names
+- phone_numbers
+- founder_name
+- raw_transactions
+- exact_revenue
+- repayment_schedule
+- country
+- sector
+- financing_purpose
+- business_name
+- financing_request
+- monthly_revenue_range
+- cash_flow_summary
+- asset_utilization
+- risk_summary
+- mitigants
+
+Sensitivity rules — apply these strictly:
+HIGH (always recommend NOT to disclose) — customer_names, supplier_names, phone_numbers, founder_name.
+  These fields can identify individuals or expose private relationships. Always classify as HIGH and recommend against sharing.
+MEDIUM — exact_revenue, raw_transactions, repayment_schedule.
+  Commercially sensitive but not personally identifying.
+LOW (safe to share) — country, sector, financing_purpose, business_name, financing_request, monthly_revenue_range, cash_flow_summary, asset_utilization, risk_summary, mitigants.
+
+Important: customer_names, supplier_names, and phone_numbers must ALWAYS be classified as HIGH risk regardless of context. Never move them to medium or low.
+
+Business data to analyze:
+${JSON.stringify(businessContext, null, 2)}`;
+}
+
 export const SUGGESTED_ANALYSIS_PROMPTS = [
   "Analyze my business data and create a private capital-readiness report.",
   "What would a lender or asset financier worry about in this data?",

@@ -57,19 +57,34 @@ export function WorkspacePage() {
           <BusinessProfileForm
             profile={passport.profile}
             onChange={passport.setProfile}
-            onNext={() => advance("profile", "data")}
+            onNext={() => {
+              // Clear demo financial data when user advances from their own profile.
+              // Only skip this if the session was explicitly started with ?demo=true.
+              if (searchParams.get("demo") !== "true") {
+                passport.startFreshPassport();
+              }
+              advance("profile", "data");
+            }}
           />
         )}
 
         {passport.currentStep === "data" && (
           <div className="max-w-2xl mx-auto space-y-4">
             <DemoDatasetPanel
+              profile={passport.profile}
+              isUsingDemoData={passport.isUsingDemoData}
+              financialMonthsLoaded={passport.monthlyFinancials.length}
               onLoadDemo={passport.loadDemoBusiness}
               onNext={() => advance("data", "analysis")}
             />
             <DataUploadPanel
-              onDataLoaded={passport.setMonthlyFinancials}
-              currentCount={passport.monthlyFinancials.length}
+              onFinancialsLoaded={(data) => {
+                if (passport.isUsingDemoData) passport.startFreshPassport();
+                passport.setMonthlyFinancials(data);
+              }}
+              onContactsLoaded={passport.setSensitiveContacts}
+              financialMonthCount={passport.monthlyFinancials.length}
+              sensitiveContactCount={passport.sensitiveContacts.length}
             />
           </div>
         )}
@@ -94,6 +109,12 @@ export function WorkspacePage() {
             disclosedCount={passport.dataDisclosed.length}
             withheldCount={passport.dataWithheld.length}
             onNext={() => advance("disclosure", "memo")}
+            scanResult={passport.scanResult}
+            isScanning={passport.isScanning}
+            scanError={passport.scanError}
+            isDemoMode={passport.isDemoMode}
+            onScan={passport.runPrivacyScan}
+            onApplyRecommendations={passport.applyAiRecommendations}
           />
         )}
 
@@ -107,6 +128,8 @@ export function WorkspacePage() {
             onGenerate={passport.generateLenderMemo}
             onNext={() => advance("memo", "receipt")}
             isDemoMode={passport.isDemoMode}
+            aiAssisted={passport.aiAssisted}
+            businessName={passport.profile.businessName}
           />
         )}
 
